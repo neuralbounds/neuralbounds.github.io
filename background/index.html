@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiking neural networks - Neural Bounds Lab</title>
+<meta name="description" content="What a spiking neural network is, how its neurons work, and why it is hard to verify.">
+<link rel="canonical" href="https://neuralbounds.org/background/">
+<link rel="icon" href="/assets/favicon.svg?v=e678d2d41f" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=d0e4434ae6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="bar" aria-label="Main">
+<ul>
+<li><a class="home" href="/"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><rect x="1" y="4" width="3" height="9" rx="1.5"/><rect x="6.5" y="1" width="3" height="10" rx="1.5"/><rect x="12" y="5" width="3" height="10" rx="1.5"/></svg><span>Neural Bounds Lab</span></a></li>
+<li><a href="/problem/">Problem</a></li><li><a href="/background/" aria-current=page>Background</a></li><li><a href="/theory/">Theory</a></li><li><a href="/research/">Research</a></li>
+</ul>
+</nav>
+<main id="main">
+<header class="title dark">
+<h1>Spiking neural networks</h1>
+<p>They pass information as brief, identical events called spikes. All that matters is which neuron fires, and when.</p>
+<svg class="raster" width="234" height="146" viewBox="0 0 234 146" aria-hidden="true"><rect x="0" y="0" width="14" height="26" rx="5" fill="#0071e3"/><rect x="25" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="45" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="60" y="0" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="85" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="100" y="0" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="125" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="145" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="160" y="0" width="14" height="26" rx="5" fill="#0071e3"/><rect x="185" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="205" y="11" width="4" height="4" rx="2" fill="#48484a"/><rect x="220" y="0" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="5" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="25" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="40" y="30" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="65" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="85" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="105" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="120" y="30" width="14" height="26" rx="5" fill="#0071e3"/><rect x="145" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="165" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="180" y="30" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="205" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="225" y="41" width="4" height="4" rx="2" fill="#48484a"/><rect x="5" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="20" y="60" width="14" height="26" rx="5" fill="#0071e3"/><rect x="45" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="65" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="80" y="60" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="105" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="125" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="145" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="160" y="60" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="185" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="205" y="71" width="4" height="4" rx="2" fill="#48484a"/><rect x="220" y="60" width="14" height="26" rx="5" fill="#0071e3"/><rect x="0" y="90" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="25" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="45" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="65" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="80" y="90" width="14" height="26" rx="5" fill="#0071e3"/><rect x="105" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="125" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="140" y="90" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="165" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="185" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="205" y="101" width="4" height="4" rx="2" fill="#48484a"/><rect x="220" y="90" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="5" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="25" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="40" y="120" width="14" height="26" rx="5" fill="#0071e3"/><rect x="65" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="85" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="105" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="120" y="120" width="14" height="26" rx="5" fill="#f5f5f7"/><rect x="145" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="165" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="180" y="120" width="14" height="26" rx="5" fill="#0071e3"/><rect x="205" y="131" width="4" height="4" rx="2" fill="#48484a"/><rect x="225" y="131" width="4" height="4" rx="2" fill="#48484a"/></svg>
+</header>
+<section class="band">
+<h2>Computing with spikes</h2>
+<div class="text">
+<p>In a conventional network, a neuron takes in numbers and puts out a number. A spiking network runs for a number of time steps instead, and at each step a neuron either fires or stays silent.</p>
+<p>The input is therefore usually a table of ones and zeros, with a row for each channel and a column for each step. Event cameras produce data of this kind directly, since each pixel reports only when its brightness changes. Neuromorphic chips are built to run such networks and do most of their work only when a spike arrives, which can save a great deal of energy.</p>
+</div>
+</section>
+<section class="band gray">
+<h2>A neuron that leaks and fires</h2>
+<p class="lead">The most common model is the leaky integrate-and-fire neuron. It keeps an internal value, the membrane potential <math><mi>v</mi></math>, and updates it at every step.</p>
+<math display="block" class="big"><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><mi>β</mi><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>+</mo><mi>b</mi></math>
+<math display="block" class="big"><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn><mspace width="0.4em"/><mtext>if</mtext><mspace width="0.4em"/><msub><mi>v</mi><mi>t</mi></msub><mo>≥</mo><mi>θ</mi><mtext>, otherwise</mtext><mspace width="0.4em"/><mn>0</mn></math>
+<div class="cards three">
+<article class="card"><h3>Leak</h3><p>Only a fraction <math><mi>β</mi></math> of the old potential survives each step.</p></article>
+<article class="card"><h3>Integrate</h3><p>Each input that spikes adds its weight, which may be negative. A fixed bias <math><mi>b</mi></math> may be added too.</p></article>
+<article class="card"><h3>Fire</h3><p>Once the potential reaches the threshold <math><mi>θ</mi></math>, the neuron emits a spike and its potential goes back to zero.</p></article>
+</div>
+<div class="text"><p>There are many variants. Some subtract the threshold after a spike instead of clearing the potential, some feed spikes back into the same layer, and some raise the threshold after each spike.</p></div>
+</section>
+<section class="band">
+<h2>Try one neuron</h2>
+<p class="lead">Select any input cell to add or remove a spike, and watch the output change.</p>
+<noscript><p class="note">The interactive neuron needs JavaScript.</p></noscript>
+<div class="neuron" hidden>
+<div class="cells" role="group" aria-label="Input spikes, by weight and time step"></div>
+<div class="plot"><span>Potential</span><svg class="trace" width="240" height="160" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="row output" aria-hidden="true"></div>
+<p class="status" role="status"></p>
+<p class="buttons"><button type="button" class="button example">Show three flips that lower the count to 3</button> <button type="button" class="button line reset">Restore original input</button></p>
+</div>
+<p class="note">Five inputs with the weights shown, <math><mi>β</mi><mo>=</mo><mn>0.8</mn></math>, <math><mi>θ</mi><mo>=</mo><mn>1</mn></math> and no bias. The bars are the potential at each step, and the line is the threshold.</p>
+<div class="text">
+<p>The original input gives 5 output spikes. A verification question about it might be: if at most <math><mi>δ</mi></math> input cells are flipped, can the count fall to 3 or lower? This example is small enough to try every input.</p>
+<table>
+<thead><tr><th scope="col">Flips allowed</th><th scope="col">Inputs to check</th><th scope="col">Counts that occur</th><th scope="col">3 or lower?</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>121</td><td>4 to 6</td><td>unsat</td></tr>
+<tr><td>2</td><td>7,261</td><td>4 to 7</td><td>unsat</td></tr>
+<tr><td>3</td><td>288,101</td><td>3 to 7</td><td>sat</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band gray">
+<h2>From data to spikes and back</h2>
+<div class="cards">
+<article class="card"><h3>In</h3><p>Data that does not arrive as spikes has to be encoded. In rate coding, a brighter pixel spikes more often. In latency coding, it spikes sooner. Some networks feed the real values straight into the first layer.</p></article>
+<article class="card"><h3>Out</h3><p>The output has to become an answer. It may be the neuron that fired most, the one that fired first, or the one with the highest potential. Each choice gives a <a href="/problem/">different verification problem</a>.</p></article>
+</div>
+</section>
+<section class="band">
+<h2>Why they are hard to verify</h2>
+<div class="cards three">
+<article class="card"><h3>Firing is all or nothing</h3><p>A tiny change in potential can create or cancel a spike, and later layers see the full effect.</p></article>
+<article class="card"><h3>The past matters</h3><p>A spike resets its neuron, so one early change can shift everything that follows.</p></article>
+<article class="card"><h3>There are too many inputs</h3><p>A 28 × 28 image shown for 10 steps has 7,840 input cells. Flipping at most three of them already gives 80,315,057,201 inputs.</p></article>
+</div>
+<p class="next"><a href="/theory/">Next: Theory</a></p>
+</section>
+<script type="module" src="/assets/neuron.js?v=55d51cfe07"></script>
+</main>
+<footer>
+<div>
+<p>Neural Bounds Lab is an independent research initiative.</p>
+<p><a href="mailto:toby@neuralbounds.org">toby@neuralbounds.org</a></p>
+</div>
+</footer>
+</body>
+</html>

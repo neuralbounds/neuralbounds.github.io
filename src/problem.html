@@ -1,0 +1,55 @@
+<header class="title">
+<h1>The problem</h1>
+<p>Take a network, a set of allowed inputs and an output to look for. Does any allowed input produce it?</p>
+</header>
+<section class="band">
+<div class="cards three">
+<article class="card"><h3>A network <math><mi>f</mi></math></h3><p>Already trained, with its weights fixed.</p></article>
+<article class="card"><h3>An input constraint <math><mi>φ</mi></math></h3><p>The allowed inputs, for example every image close to a given one.</p></article>
+<article class="card"><h3>An output constraint <math><mi>ψ</mi></math></h3><p>The outputs to look for. Usually these are the bad ones, such as a changed classification.</p></article>
+</div>
+<math display="block" class="big"><mo>∃</mo><mi>x</mi><mo>.</mo><mspace width="0.5em"/><mi>φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.35em"/><mo>∧</mo><mspace width="0.35em"/><mi>ψ</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>
+</section>
+<section class="band gray">
+<h2>Two possible answers</h2>
+<div class="cards">
+<article class="card">{{sat}}<h3>sat</h3><p>Such an input exists. The solver returns it as a counterexample, and anyone can run the network on it to check.</p></article>
+<article class="card">{{unsat}}<h3>unsat</h3><p>No such input exists. The bad output is ruled out for every allowed input.</p></article>
+</div>
+<div class="text">
+<p class="note">The blue shape is every output the allowed inputs can reach. The striped area is the output being searched for.</p>
+<p>A solver that runs out of time or precision answers <strong>unknown</strong>, which says nothing either way.</p>
+</div>
+</section>
+<section class="band">
+<h2>The best-known case</h2>
+<div class="text">
+<p>Local robustness asks whether a small change can alter a network’s answer. The input constraint keeps <math><mi>x</mi></math> close to a reference input. The output constraint asks for some other class to score at least as high as the expected one. If the answer is unsat, the network is robust around that input.</p>
+<p>The community states problems this way in the <a href="https://www.vnnlib.org/">VNN-LIB</a> standard and compares solvers on them at <a href="https://github.com/VNN-COMP">VNN-COMP</a>.</p>
+</div>
+</section>
+<section class="band gray">
+<h2>What may change in the input</h2>
+<p class="lead">Our main subject is the <a href="/background/">spiking neural network</a>. Its input is spread over time, so “a small change” has several meanings.</p>
+<div class="cards">
+<article class="card">{{flips}}<h3>Spike flips</h3><p>At most <math><mi>δ</mi></math> entries of the input change. Each flip adds a spike or removes one.</p></article>
+<article class="card">{{shift}}<h3>Timing shifts</h3><p>Every spike stays in its channel but may arrive earlier or later. The limit can be on how far one spike moves, how many move, or the total distance.</p></article>
+<article class="card">{{insert}}<h3>Insertions or deletions only</h3><p>Only extra spikes may appear, as with sensor noise, or only existing ones may be lost.</p></article>
+<article class="card">{{levels}}<h3>Real-valued inputs</h3><p>When the input is a continuous signal such as an EEG recording, each value may drift within a fixed tolerance.</p></article>
+</div>
+<p class="note">Each row is a channel and each column a time step. Dark bars are original spikes, blue bars are new ones, and outlines show where a spike was removed.</p>
+</section>
+<section class="band">
+<h2>How the output is read</h2>
+<p class="lead">The output is spread over time as well, and there is more than one way to turn it into an answer.</p>
+<div class="cards three">
+<article class="card">{{count}}<h3>Spike count</h3><p>The output neuron that fires most often wins.</p></article>
+<article class="card">{{first}}<h3>First spike</h3><p>The output neuron that fires earliest wins, however often the others fire later.</p></article>
+<article class="card">{{potentials}}<h3>Membrane potential</h3><p>Output neurons do not fire, and their internal potentials are compared. One common rule adds each up over time.</p></article>
+</div>
+<p class="note">Each row or curve is an output neuron. The winner is blue.</p>
+<div class="text">
+<p>Every pairing of an input constraint with an output constraint is a problem of its own. The details matter too. Two outputs can tie, and a network can stay silent for the whole run. The problem has to say what happens then, because a different rule can turn unsat into sat.</p>
+</div>
+<p class="next"><a href="/background/">Next: Spiking neural networks</a></p>
+</section>

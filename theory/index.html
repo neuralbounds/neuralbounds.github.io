@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theory - Neural Bounds Lab</title>
+<meta name="description" content="What a verification answer guarantees, how guarantees compare, and what they cost.">
+<link rel="canonical" href="https://neuralbounds.org/theory/">
+<link rel="icon" href="/assets/favicon.svg?v=e678d2d41f" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=d0e4434ae6">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="bar" aria-label="Main">
+<ul>
+<li><a class="home" href="/"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><rect x="1" y="4" width="3" height="9" rx="1.5"/><rect x="6.5" y="1" width="3" height="10" rx="1.5"/><rect x="12" y="5" width="3" height="10" rx="1.5"/></svg><span>Neural Bounds Lab</span></a></li>
+<li><a href="/problem/">Problem</a></li><li><a href="/background/">Background</a></li><li><a href="/theory/" aria-current=page>Theory</a></li><li><a href="/research/">Research</a></li>
+</ul>
+</nav>
+<main id="main">
+<header class="title">
+<h1>Theory</h1>
+<p>What an answer guarantees, how guarantees compare, and what they cost.</p>
+</header>
+<section class="band">
+<h2>A guarantee is a failed search</h2>
+<div class="text">
+<p>We want to know that no allowed input leads to a bad output:</p>
+<math display="block" class="big"><mo>∀</mo><mi>x</mi><mo>.</mo><mspace width="0.5em"/><mi>φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.35em"/><mo>⇒</mo><mspace width="0.35em"/><mo>¬</mo><mi>ψ</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>
+<p>This statement is true exactly when its negation has no solution. The negation is the search on the <a href="/problem/">problem page</a>, which looks for an allowed input whose output is bad. That is why unsat is the answer that carries the guarantee.</p>
+</div>
+</section>
+<section class="band gray">
+<h2>Sound and complete</h2>
+<p class="lead">A method is sound if its answers are never wrong. It is complete if, given enough time, it always answers sat or unsat.</p>
+<div class="card wide">
+<table>
+<thead><tr><th scope="col">Method</th><th scope="col">Can show sat</th><th scope="col">Can show unsat</th><th scope="col">Limit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Testing</th><td>Yes</td><td>No</td><td>Inputs that were not tried stay unknown</td></tr>
+<tr><th scope="row">Trying every input</th><td>Yes</td><td>Yes</td><td>Needs a finite set small enough to go through</td></tr>
+<tr><th scope="row">Over-approximation</th><td>No</td><td>Yes</td><td>May be too coarse to decide</td></tr>
+<tr><th scope="row">Exact solving</th><td>Yes</td><td>Yes</td><td>Can take exponential time</td></tr>
+</tbody>
+</table>
+</div>
+<div class="text"><p>Over-approximation computes a set that contains every reachable output and possibly more. If that larger set avoids the bad outputs, so does the network. If it does not, nothing has been decided.</p></div>
+</section>
+<section class="band">
+<h2>The certified radius</h2>
+<div class="split">
+<div>
+<svg class="rings" width="320" height="320" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="142" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/><circle cx="160" cy="160" r="104" fill="#b5d6f8"/><circle cx="160" cy="160" r="70" fill="#7ab8f5"/><circle cx="160" cy="160" r="36" fill="#0071e3"/><circle cx="160" cy="160" r="6" fill="#fff"/><circle cx="260" cy="59" r="9" fill="#1d1d1f"/></svg>
+<p class="note">Filled rings are budgets proved safe. The dashed ring is the first one with a counterexample.</p>
+</div>
+<div>
+<p>Allowing more change can only add inputs. So if the answer is unsat for a budget <math><mi>δ</mi></math>, it is unsat for every smaller one, and if it is sat, it is sat for every larger one.</p>
+<p>The answer can therefore switch only once as the budget grows. The largest unsat budget is the certified radius, the most change the network is proved to withstand.</p>
+<p>For the <a href="/background/">neuron on the background page</a>, the count cannot fall to 3 with two flips but can with three. Its radius for that question is 2.</p>
+</div>
+</div>
+</section>
+<section class="band gray">
+<h2>One guarantee can imply another</h2>
+<div class="text">
+<p>Moving a spike removes it from one step and adds it at another, which makes two flips. Every input reachable by shifting at most <math><mi>k</mi></math> spikes is therefore also reachable by at most <math><mrow><mn>2</mn><mi>k</mi></mrow></math> flips:</p>
+<math display="block" class="big"><msub><mtext>Shift</mtext><mi>k</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>⊆</mo><msub><mtext>Flip</mtext><mrow><mn>2</mn><mi>k</mi></mrow></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math>
+<p>A network that withstands <math><mrow><mn>2</mn><mi>k</mi></mrow></math> flips also withstands <math><mi>k</mi></math> shifts. The reverse fails, because flips can change how many spikes there are and shifts cannot. A question about timing deserves its own answer, since the one for flips may be needlessly pessimistic.</p>
+</div>
+</section>
+<section class="band">
+<h2>What an answer costs</h2>
+<p class="lead">With <math><mi>n</mi></math> input cells and at most <math><mi>δ</mi></math> flips, the number of allowed inputs is</p>
+<math display="block" class="big"><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>δ</mi></munderover><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow></math>
+<div class="text">
+<table>
+<thead><tr><th scope="col">Flips allowed</th><th scope="col">Inputs, for 7,840 cells</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>7,841</td></tr>
+<tr><td>2</td><td>30,736,721</td></tr>
+<tr><td>3</td><td>80,315,057,201</td></tr>
+</tbody>
+</table>
+<p>A cleverer method can often skip most of them, but the worst case is hard. For layered spiking networks with biases, the question is NP-complete when the budget is part of the problem:</p>
+<ul>
+<li><strong>It is in NP.</strong> A counterexample is a short list of flips, and checking it takes one run of the network.</li>
+<li><strong>It is NP-hard.</strong> A threshold neuron with a bias can act as an AND, OR or NOT gate, so a network can encode any Boolean formula. With no limit on flips, asking whether some input makes the output fire is Boolean satisfiability.</li>
+</ul>
+<p>Unless P = NP, no exact method runs in polynomial time on all of them. The hope lies in the structure of the networks people actually use.</p>
+</div>
+</section>
+<section class="band gray">
+<h2>Whose arithmetic?</h2>
+<div class="text">
+<p>A proof is about a mathematical model of the network. That model may use exact real numbers, while the deployed network rounds to floating point. A neuron whose potential lands next to its threshold may fire in one and stay silent in the other. A guarantee has to say which arithmetic it covers.</p>
+</div>
+<p class="next"><a href="/research/">Next: Research</a></p>
+</section>
+</main>
+<footer>
+<div>
+<p>Neural Bounds Lab is an independent research initiative.</p>
+<p><a href="mailto:toby@neuralbounds.org">toby@neuralbounds.org</a></p>
+</div>
+</footer>
+</body>
+</html>
